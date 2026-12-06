@@ -70,7 +70,7 @@ export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
 
           <Link
             href={contactCta.href}
-            className="inline-flex min-h-9 items-center justify-center rounded-full bg-[#4e80ee] px-4 text-[12px] font-medium text-white transition-colors hover:bg-[#386bd5] lg:min-h-10 lg:px-5 lg:text-[13px]"
+            className="inline-flex min-h-9 items-center justify-center rounded-full bg-cta px-4 text-[12px] font-medium text-white transition-colors hover:bg-[#386bd5] lg:min-h-10 lg:px-5 lg:text-[13px]"
           >
             {contactCta.label}
           </Link>
