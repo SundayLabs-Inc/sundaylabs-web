@@ -1,5 +1,36 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+const supportHost = "support.sundaylabs.co.jp";
+const supportFiles = new Map([
+  ["/", "/app/support.html"],
+  ["/privacy", "/app/privacy.html"],
+  ["/terms", "/app/terms.html"],
+  ["/deletion", "/app/deletion.html"],
+  ["/support.css", "/app/support.css"],
+  ["/support.js", "/app/support.js"],
+]);
+
+function supportResponse(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const file = supportFiles.get(pathname);
+  if (file) {
+    const url = request.nextUrl.clone();
+    url.pathname = file;
+    return NextResponse.rewrite(url);
+  }
+  // Preserve relative links in the existing articles and search results.
+  for (const [route, target] of supportFiles) {
+    if (pathname === target || pathname === target.slice("/app".length)) {
+      return NextResponse.redirect(`https://${supportHost}${route}${search}`, 308);
+    }
+  }
+  if (pathname === "/images/sl-favicon.png" || pathname === "/favicon.ico") {
+    return NextResponse.next();
+  }
+  // Never serve corporate pages or API endpoints on the support host.
+  return new NextResponse(null, { status: 404 });
+}
+
 const retiredHosts = new Set([
   "ashitanorobotics.co.jp",
   "www.ashitanorobotics.co.jp",
@@ -11,6 +42,8 @@ export function proxy(request: NextRequest) {
     .split(":")[0]
     .toLowerCase()
     .replace(/\.$/, "");
+
+  if (host === supportHost) return supportResponse(request);
 
   if (!retiredHosts.has(host)) {
     const response = NextResponse.next();
