@@ -45,6 +45,17 @@ export function proxy(request: NextRequest) {
 
   if (host === supportHost) return supportResponse(request);
 
+  // Installed apps and existing store listings still use the original URLs.
+  if ((host === "sundaylabs.co.jp" || host === "www.sundaylabs.co.jp") &&
+      (request.method === "GET" || request.method === "HEAD")) {
+    const { pathname, search } = request.nextUrl;
+    for (const [route, file] of supportFiles) {
+      if (pathname === file && file.endsWith(".html")) {
+        return NextResponse.redirect(`https://${supportHost}${route}${search}`, 308);
+      }
+    }
+  }
+
   if (!retiredHosts.has(host)) {
     const response = NextResponse.next();
     if (host.endsWith(".vercel.app")) response.headers.set("X-Robots-Tag", "noindex");
